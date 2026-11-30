@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #121212;
+        }
+
+        .calculator {
+            width: 320px;
+            background: #1e1e24;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .screen {
+            width: 100%;
+            background: #131317;
+            color: #ffffff;
+            text-align: right;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .previous-operand {
+            color: #8e8e93;
+            font-size: 0.95rem;
+            min-height: 20px;
+        }
+
+        .current-operand {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #2c2c34;
+            color: #ffffff;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        button:hover {
+            background: #3a3a44;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .span-two {
+            grid-column: span 2;
+        }
+
+        .operator {
+            background: #ff9f0a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .operator:hover {
+            background: #ffb340;
+        }
+
+        .action {
+            background: #484852;
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .action:hover {
+            background: #585864;
+        }
+
+        .equals {
+            background: #30d158;
+            color: #121212;
+            font-weight: 700;
+        }
+
+        .equals:hover {
+            background: #4cd964;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="screen">
+        <div class="previous-operand" id="previous"></div>
+        <div class="current-operand" id="current">0</div>
+    </div>
+
+    <div class="buttons">
+        <button class="span-two action" onclick="clearAll()">C</button>
+        <button class="action" onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="chooseOperation('÷')">÷</button>
+
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="chooseOperation('×')">×</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="chooseOperation('−')">−</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="operator" onclick="chooseOperation('+')">+</button>
+
+        <button class="span-two" onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+        <button class="equals" onclick="compute()">=</button>
+    </div>
+</div>
+
+<script>
+    let currentOperand = '0';
+    let previousOperand = '';
+    let operation = undefined;
+    let resetScreen = false;
+
+    const currentDisplay = document.getElementById('current');
+    const previousDisplay = document.getElementById('previous');
+
+    function updateDisplay() {
+        currentDisplay.innerText = currentOperand;
+        previousDisplay.innerText = operation ? `${previousOperand} ${operation}` : '';
+    }
+
+    function clearAll() {
+        currentOperand = '0';
+        previousOperand = '';
+        operation = undefined;
+        resetScreen = false;
+        updateDisplay();
+    }
+
+    function deleteLast() {
+        if (currentOperand === 'Cannot divide by 0' || resetScreen) {
+            clearAll();
+            return;
+        }
+        if (currentOperand.length === 1) {
+            currentOperand = '0';
+        } else {
+            currentOperand = currentOperand.slice(0, -1);
+        }
+        updateDisplay();
+    }
+
+    function appendNumber(number) {
+        if (currentOperand === 'Cannot divide by 0' || resetScreen) {
+            currentOperand = '0';
+            resetScreen = false;
+        }
+        if (number === '.' && currentOperand.includes('.')) return;
+        if (currentOperand === '0' && number !== '.') {
+            currentOperand = number;
+        } else {
+            currentOperand += number;
+        }
+        updateDisplay();
+    }
+
+    function chooseOperation(op) {
+        if (currentOperand === 'Cannot divide by 0') return;
+        if (previousOperand !== '' && !resetScreen) {
+            compute();
+            if (currentOperand === 'Cannot divide by 0') return;
+        }
+        operation = op;
+        previousOperand = currentOperand;
+        resetScreen = true;
+        updateDisplay();
+    }
+
+    function compute() {
+        let computation;
+        const prev = parseFloat(previousOperand);
+        const current = parseFloat(currentOperand);
+
+        if (isNaN(prev) || isNaN(current)) return;
+
+        switch (operation) {
+            case '+':
+                computation = prev + current;
+                break;
+            case '−':
+                computation = prev - current;
+                break;
+            case '×':
+                computation = prev * current;
+                break;
+            case '÷':
+                if (current === 0) {
+                    currentOperand = 'Cannot divide by 0';
+                    previousOperand = '';
+                    operation = undefined;
+                    resetScreen = true;
+                    updateDisplay();
+                    return;
+                }
+                computation = prev / current;
+                break;
+            default:
+                return;
+        }
+
+        // Fix floating-point quirks (e.g., 0.1 + 0.2 = 0.3)
+        currentOperand = String(Math.round(computation * 100000000) / 100000000);
+        operation = undefined;
+        previousOperand = '';
+        resetScreen = true;
+        updateDisplay();
+    }
+</script>
+
+</body>
+</html>
